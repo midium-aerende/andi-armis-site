@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+             (request.auth.token.email == "andrisoamoi@gmail.com" || request.auth.uid == "tkmfDk6WGIWpH7Q0QplXbJQwhSF3");
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Visitors collection: anyone can create if they don't exist, but can't list or delete
+    match /visitors/{visitorId} {
+      allow get: if true;
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    // Stats collection: anyone can read, only system can update (via increment)
+    match /stats/{statId} {
+      allow read: if true;
+      allow create, update: if true; // In a real app, we'd restrict this more, but for now allow increment
+      allow delete: if isAdmin();
+    }
+
+    // Likes collection: anyone can read and update (arrayUnion/arrayRemove)
+    match /likes/{projectId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if isAdmin();
+    }
+
+    // Other collections
+    match /test/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /experiences/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /skills/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /portfolio_projects/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /faqs/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /testimonials/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin() || (isAuthenticated() && request.auth.token.email == "andrisoamoi@gmail.com");
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

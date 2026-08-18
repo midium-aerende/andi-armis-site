@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "Visitor": {
+      "title": "Visitor",
+      "description": "Tracks unique visitors by their IP address.",
+      "type": "object",
+      "properties": {
+        "visitedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the visitor first visited."
+        }
+      },
+      "required": ["visitedAt"]
+    },
+    "GlobalStats": {
+      "title": "GlobalStats",
+      "description": "Aggregated statistics for the application.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "The total number of unique visitors."
+        }
+      },
+      "required": ["count"]
+    },
+    "ProjectLikes": {
+      "title": "ProjectLikes",
+      "description": "Tracks users who liked a specific project.",
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of visitor IDs who liked the project."
+        }
+      },
+      "required": ["users"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Professional experience record.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string" },
+        "company": { "type": "string" },
+        "date": { "type": "string" },
+        "description": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["role", "company", "date", "description", "order"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Technical or creative skill.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "level": { "type": "integer" },
+        "category": { "type": "string", "enum": ["Développement", "Création & 3D"] },
+        "order": { "type": "integer" }
+      },
+      "required": ["name", "level", "category", "order"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "desc": { "type": "string" },
+        "category": { "type": "string", "enum": ["Web & Interactif", "Vidéo & Animation", "Design Graphique"] },
+        "image": { "type": "string" },
+        "link": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["name", "desc", "category", "image", "order"]
+    },
+    "FAQ": {
+      "title": "FAQ",
+      "description": "Frequently Asked Question.",
+      "type": "object",
+      "properties": {
+        "q": { "type": "string" },
+        "a": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["q", "a", "order"]
+    },
+    "GeneralSettings": {
+      "title": "GeneralSettings",
+      "description": "General site settings.",
+      "type": "object",
+      "properties": {
+        "coverTitle": { "type": "string" },
+        "coverSubtitle": { "type": "string" }
+      },
+      "required": ["coverTitle", "coverSubtitle"]
+    },
+    "AboutSettings": {
+      "title": "AboutSettings",
+      "description": "About section settings.",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" }
+      },
+      "required": ["description"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Client testimonial.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "content": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["name", "role", "content", "order"]
+    }
+  },
+  "firestore": {
+    "/visitors/{visitorId}": {
+      "schema": "Visitor",
+      "description": "Stores unique visitor records."
+    },
+    "/stats/visitors": {
+      "schema": "GlobalStats",
+      "description": "Stores global application statistics."
+    },
+    "/likes/{projectId}": {
+      "schema": "ProjectLikes",
+      "description": "Stores project likes."
+    },
+    "/experiences/{id}": {
+      "schema": "Experience",
+      "description": "Stores professional experiences."
+    },
+    "/skills/{id}": {
+      "schema": "Skill",
+      "description": "Stores skills."
+    },
+    "/portfolio_projects/{id}": {
+      "schema": "Project",
+      "description": "Stores portfolio projects."
+    },
+    "/faqs/{id}": {
+      "schema": "FAQ",
+      "description": "Stores FAQs."
+    },
+    "/settings/general": {
+      "schema": "GeneralSettings",
+      "description": "Stores general settings."
+    },
+    "/settings/about": {
+      "schema": "AboutSettings",
+      "description": "Stores about settings."
+    },
+    "/testimonials/{id}": {
+      "schema": "Testimonial",
+      "description": "Stores client testimonials."
+    }
+  }
+}

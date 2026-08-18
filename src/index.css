@@ -1,0 +1,121 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-samurai-red: #B32626;
+  --color-samurai-ink: #1C1C1F;
+  --color-samurai-gold: #D6B26A;
+}
+
+@layer base {
+  body {
+    @apply bg-[#0D0D10] text-white selection:bg-samurai-red/40;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .custom-cursor-active,
+  .custom-cursor-active body,
+  .custom-cursor-active button,
+  .custom-cursor-active a,
+  .custom-cursor-active [role="button"],
+  .custom-cursor-active .cursor-pointer {
+    cursor: none !important;
+  }
+}
+
+/* Custom scrollbar for Dark Samurai feel */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222;
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9B1B1B;
+}
+
+/* Sharp blade-like divider */
+.blade-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(155, 27, 27, 0.5), transparent);
+}
+
+/* Vertical text utility */
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* No scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Grain effect overlay */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Autofill styling to match dark theme */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    box-shadow: 0 0 0 1000px transparent inset !important;
+    -webkit-text-fill-color: white !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Dynamic Text Reveal Animations */
+@keyframes stretch-reveal {
+  0% { transform: scaleX(0); transform-origin: left; }
+  50% { transform: scaleX(1); transform-origin: left; }
+  50.001% { transform-origin: right; }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+
+@keyframes fade-in-delayed {
+  0% { opacity: 0; }
+  49.999% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* Hide default cursor on desktop when interactive custom cursor is enabled */
+@media (hover: hover) and (pointer: fine) {
+  body, button, a, input, textarea, select, [role="button"], .cursor-pointer {
+    cursor: none !important;
+  }
+}
+
+.animate-stretch-reveal {
+  animation: stretch-reveal 0.75s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.animate-fade-in-delayed {
+  animation: fade-in-delayed 0.75s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
