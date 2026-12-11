@@ -171,14 +171,20 @@ export default function App() {
       setCurrentUser(result.user);
       setAuthToastMessage(`Connecté en tant que ${result.user.displayName || 'Utilisateur anonyme'}`);
     } catch (error: any) {
-      if (error.code === 'auth/popup-closed-by-user') {
-        setAuthToastMessage("Connexion annulée: La fenêtre de connexion a été fermée.");
-      } else if (error.code === 'unavailable') {
-        setAuthToastMessage("Erreur de connexion: Vous êtes hors ligne.");
+      let message: string;
+      if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+        message = "Connexion annulée : la fenêtre de connexion a été fermée.";
+      } else if (error.code === 'auth/unauthorized-domain') {
+        message = `Connexion impossible depuis « ${window.location.hostname} » : ce domaine n'est pas autorisé dans Firebase (Authentication › Settings › Authorized domains). Utilisez localhost ou andi-armis.site.`;
+      } else if (error.code === 'auth/popup-blocked') {
+        message = "La fenêtre de connexion a été bloquée par le navigateur. Autorisez les pop-ups pour ce site.";
+      } else if (error.code === 'unavailable' || error.code === 'auth/network-request-failed') {
+        message = "Erreur de connexion : vous êtes hors ligne.";
       } else {
-        setAuthToastMessage(`Erreur lors de la connexion: ${error.message}`);
+        message = `Erreur lors de la connexion : ${error.message}`;
       }
-      alert(authToastMessage); // Fallback for toast
+      setAuthToastMessage(message);
+      alert(message); // use the fresh message, not the stale state value
     }
   };
 
@@ -188,8 +194,9 @@ export default function App() {
       setCurrentUser(null);
       setAuthToastMessage("Déconnecté avec succès.");
     } catch (error: any) {
-      setAuthToastMessage(`Erreur lors de la déconnexion: ${error.message}`);
-      alert(authToastMessage);
+      const message = `Erreur lors de la déconnexion : ${error.message}`;
+      setAuthToastMessage(message);
+      alert(message);
     }
   };
 

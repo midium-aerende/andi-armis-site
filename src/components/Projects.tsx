@@ -12,6 +12,7 @@ import {
 import { ChevronDown, ExternalLink, Heart, Play, X } from "lucide-react";
 import { toggleLike, fetchLikesForProjects } from "../functions";
 import { DynamicTextReveal } from "./DynamicTextReveal";
+import { FeaturedProject } from "./FeaturedProject";
 import { BRICK_VARIANTS, STAGGER_VARIANTS, flashScrollTo } from "../animationUtils";
 
 // ─── Card reveal timings (seconds) ───────────────────────────────────────────
@@ -539,6 +540,8 @@ export function Projects({ portfolioProjects }: { portfolioProjects: any[] }) {
       <p className="text-sm text-white/40 font-light leading-relaxed max-w-2xl mb-12">
         Une sélection de réalisations alliant développement sur mesure, modélisation 3D et direction artistique.
       </p>
+
+      <FeaturedProject />
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-16">
         <motion.div variants={STAGGER_VARIANTS} className="flex flex-wrap lg:flex-nowrap items-center gap-4 justify-start md:justify-end">
           <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar pb-2 md:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 flex-shrink min-w-0">

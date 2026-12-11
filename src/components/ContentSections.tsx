@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { Code2, ExternalLink, Heart, Mail, MapPin, Palette, Quote, Volume2, VolumeX } from "lucide-react";
 import { DynamicTextReveal } from "./DynamicTextReveal";
 import { CONSTRUCTION_VARIANTS, STAGGER_VARIANTS, flashScrollTo } from "../animationUtils";
@@ -73,6 +73,145 @@ export function BackgroundMusic() {
   );
 }
 
+// ─── Sliceable logos ─────────────────────────────────────────────────────────
+const SLICE_MIN_SPEED = 0.9; // px/ms — a deliberate, quick swipe
+const SLICE_RESPAWN_MS = 1500;
+
+interface SliceCut {
+  angle: number; // swipe direction (rad)
+  w: number;
+  h: number;
+  cx: number; // where the blade crossed (px, local)
+  cy: number;
+  id: number;
+}
+
+function SoftwareFace({ sw, hoverable = true }: { sw: any; hoverable?: boolean }) {
+  return (
+    <div className={`flex items-center gap-4 ${hoverable ? "group" : ""}`}>
+      <img
+        src={sw.icon}
+        alt={sw.name}
+        draggable={false}
+        className={`w-6 h-6 transition-all duration-500 ${hoverable ? "opacity-20 group-hover:opacity-100 group-hover:scale-110" : "opacity-100"} ${
+          sw.invert ? "brightness-0 invert" : hoverable ? "grayscale group-hover:grayscale-0" : ""
+        }`}
+        referrerPolicy="no-referrer"
+      />
+      <span
+        className={`text-xl md:text-2xl font-serif font-bold uppercase tracking-tighter italic transition-colors duration-500 ${
+          hoverable ? "text-white/10 group-hover:text-white" : "text-white"
+        }`}
+      >
+        {sw.name}
+      </span>
+      <div className={`mx-4 h-1.5 w-1.5 rounded-full transition-colors ${hoverable ? "bg-samurai-red/20 group-hover:bg-samurai-red" : "bg-samurai-red"}`} />
+    </div>
+  );
+}
+
+// Half-plane polygon (px) on one side of the cut line
+function halfPolygon(cut: SliceCut, side: 1 | -1) {
+  const L = 2000;
+  const dx = Math.cos(cut.angle);
+  const dy = Math.sin(cut.angle);
+  const nx = -dy * side;
+  const ny = dx * side;
+  const pts = [
+    [cut.cx - dx * L, cut.cy - dy * L],
+    [cut.cx + dx * L, cut.cy + dy * L],
+    [cut.cx + dx * L + nx * L, cut.cy + dy * L + ny * L],
+    [cut.cx - dx * L + nx * L, cut.cy - dy * L + ny * L],
+  ];
+  return `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`;
+}
+
+function SliceableSoftware({ sw, index, cut }: { sw: any; index: number; cut?: SliceCut }) {
+  const droplets = React.useMemo(
+    () =>
+      cut
+        ? Array.from({ length: 10 }, () => {
+            const a = cut.angle + (Math.random() - 0.5) * Math.PI * 1.4 + (Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2);
+            const d = 20 + Math.random() * 45;
+            return { x: Math.cos(a) * d, y: Math.sin(a) * d, size: 2 + Math.random() * 3.5, delay: Math.random() * 0.05 };
+          })
+        : [],
+    [cut?.id]
+  );
+  const spins = React.useMemo(() => [18 + Math.random() * 20, 18 + Math.random() * 20], [cut?.id]);
+
+  return (
+    <div data-slice={index} className="relative select-none">
+      {/* Intact logo (hidden while sliced, pops back after) */}
+      <motion.div
+        animate={cut ? { opacity: 0, scale: 1 } : { opacity: 1, scale: [0.6, 1.08, 1] }}
+        transition={cut ? { duration: 0.01 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        initial={false}
+      >
+        <SoftwareFace sw={sw} />
+      </motion.div>
+
+      <AnimatePresence>
+        {cut && (
+          <motion.div key={cut.id} className="pointer-events-none absolute inset-0" exit={{ opacity: 0 }}>
+            {/* Two halves flying apart and falling */}
+            {([1, -1] as const).map((side) => {
+              const nx = -Math.sin(cut.angle) * side;
+              const ny = Math.cos(cut.angle) * side;
+              return (
+                <motion.div
+                  key={side}
+                  className="absolute inset-0"
+                  style={{ clipPath: halfPolygon(cut, side), transformOrigin: `${cut.cx}px ${cut.cy}px` }}
+                  initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+                  animate={{
+                    x: nx * 34 + Math.cos(cut.angle) * 12,
+                    y: [0, ny * 18 - 14, 150],
+                    rotate: side * spins[side === 1 ? 0 : 1],
+                    opacity: [1, 1, 0],
+                  }}
+                  transition={{ duration: 1.05, ease: "easeIn", x: { duration: 1.05, ease: "easeOut" }, y: { duration: 1.05, times: [0, 0.22, 1], ease: ["easeOut", "easeIn"] } }}
+                >
+                  <SoftwareFace sw={sw} hoverable={false} />
+                </motion.div>
+              );
+            })}
+
+            {/* Slash streak along the cut */}
+            <div
+              className="absolute h-[2px] w-[260px]"
+              style={{
+                left: cut.cx - 130,
+                top: cut.cy - 1,
+                transform: `rotate(${cut.angle}rad)`,
+              }}
+            >
+              <motion.div
+                initial={{ scaleX: 0, opacity: 1 }}
+                animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
+                transition={{ duration: 0.35, times: [0, 0.3, 1], ease: "easeOut" }}
+                className="h-full w-full origin-left bg-gradient-to-r from-transparent via-[#ff3b3b] to-white shadow-[0_0_12px_rgba(220,38,38,0.9)]"
+              />
+            </div>
+
+            {/* Red droplets */}
+            {droplets.map((d, k) => (
+              <motion.span
+                key={k}
+                className="absolute rounded-full bg-samurai-red"
+                style={{ left: cut.cx, top: cut.cy, width: d.size, height: d.size }}
+                initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+                animate={{ x: d.x, y: [0, d.y, d.y + 70], opacity: [1, 1, 0], scale: [1, 1, 0.4] }}
+                transition={{ duration: 0.75, delay: d.delay, ease: "easeOut", y: { duration: 0.75, delay: d.delay, times: [0, 0.35, 1], ease: ["easeOut", "easeIn"] } }}
+              />
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export function SoftwareMarquee() {
   const softwares = [
     { name: "Photoshop", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/photoshop/photoshop-plain.svg", invert: true },
@@ -94,9 +233,56 @@ export function SoftwareMarquee() {
   // Duplicate for seamless loop
   const duplicatedSoftwares = [...softwares, ...softwares];
 
+  // ─── Slice interaction: a fast swipe through a logo cuts it in two ───────
+  const [cuts, setCuts] = useState<Record<number, SliceCut>>({});
+  const last = React.useRef<{ x: number; y: number; t: number } | null>(null);
+
+  const handleSwipe = (e: React.PointerEvent<HTMLDivElement>) => {
+    const now = performance.now();
+    const prev = last.current;
+    last.current = { x: e.clientX, y: e.clientY, t: now };
+    if (!prev || now - prev.t > 80) return;
+
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    const speed = Math.hypot(dx, dy) / Math.max(now - prev.t, 1); // px/ms
+    if (speed < SLICE_MIN_SPEED) return;
+
+    const el = (e.target as HTMLElement).closest("[data-slice]") as HTMLElement | null;
+    if (!el) return;
+    const i = Number(el.dataset.slice);
+    if (cuts[i]) return;
+
+    const r = el.getBoundingClientRect();
+    const cut: SliceCut = {
+      angle: Math.atan2(dy, dx),
+      w: r.width,
+      h: r.height,
+      // cut passes through the point where the blade crossed the logo
+      cx: e.clientX - r.left,
+      cy: e.clientY - r.top,
+      id: now,
+    };
+    setCuts((c) => ({ ...c, [i]: cut }));
+    setTimeout(() => {
+      setCuts((c) => {
+        const { [i]: _, ...rest } = c;
+        return rest;
+      });
+    }, SLICE_RESPAWN_MS);
+  };
+
   return (
-    <section className="py-12 bg-samurai-ink border-t border-white/5 overflow-hidden">
-      <div className="relative flex overflow-hidden">
+    <section className="relative py-12 bg-samurai-ink border-t border-white/5 overflow-hidden">
+      <div className="pointer-events-none absolute right-6 top-3 text-[9px] font-mono uppercase tracking-[0.35em] text-white/20">
+        Glissez vite pour trancher
+      </div>
+      <div
+        className="relative flex overflow-hidden py-6 -my-6"
+        style={{ touchAction: "pan-y" }}
+        onPointerMove={handleSwipe}
+        onPointerLeave={() => (last.current = null)}
+      >
         <motion.div 
           animate={{ x: ["0%", "-50%"] }}
           transition={{ 
@@ -107,22 +293,66 @@ export function SoftwareMarquee() {
           className="flex gap-16 whitespace-nowrap items-center w-max pr-16"
         >
           {duplicatedSoftwares.map((sw, i) => (
-            <div key={i} className="flex items-center gap-4 group">
-              <img 
-                src={sw.icon} 
-                alt={sw.name} 
-                className={`w-6 h-6 opacity-20 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 ${sw.invert ? 'brightness-0 invert' : 'grayscale group-hover:grayscale-0'}`}
-                referrerPolicy="no-referrer"
-              />
-              <span className="text-xl md:text-2xl font-serif font-bold text-white/10 group-hover:text-white transition-colors duration-500 uppercase tracking-tighter italic">
-                {sw.name}
-              </span>
-              <div className="w-1.5 h-1.5 rounded-full bg-samurai-red/20 group-hover:bg-samurai-red transition-colors mx-4" />
-            </div>
+            <SliceableSoftware key={i} index={i} sw={sw} cut={cuts[i]} />
           ))}
         </motion.div>
       </div>
     </section>
+  );
+}
+
+// ─── Hero intro: hook sentence + readable body with highlighted services ───
+const HERO_HIGHLIGHTS = [
+  "expériences web immersives",
+  "configurateurs 3D sur mesure",
+  "contenus visuels à fort impact",
+  "la technique rencontre l’esthétique",
+  "la technique rencontre l'esthétique",
+];
+
+function splitIntro(html: string) {
+  const text = html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .trim();
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length > 1) return { lead: lines[0], body: lines.slice(1).join(" ") };
+  // No line break: first sentence is the hook (also handles a missing space after the period)
+  const m = text.match(/^(.+?[.!?…])\s*(?=[A-ZÀ-ÖØ-Þ«"“’'])/);
+  return m ? { lead: m[1], body: text.slice(m[0].length).trim() } : { lead: text, body: "" };
+}
+
+function highlight(body: string) {
+  const re = new RegExp(`(${HERO_HIGHLIGHTS.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  return body.split(re).map((part, i) =>
+    HERO_HIGHLIGHTS.some((h) => h.toLowerCase() === part.toLowerCase()) ? (
+      <span key={i} className="font-normal text-white/90">
+        {part}
+      </span>
+    ) : (
+      <React.Fragment key={i}>{part}</React.Fragment>
+    )
+  );
+}
+
+function HeroIntro({ html }: { html: string }) {
+  const { lead, body } = React.useMemo(() => splitIntro(html), [html]);
+  return (
+    <motion.div variants={STAGGER_VARIANTS} className="max-w-2xl space-y-4 md:space-y-5">
+      <DynamicTextReveal block delay={0.45} className="font-serif text-xl italic leading-snug text-white/85 md:text-3xl">
+        {lead}
+      </DynamicTextReveal>
+      {body && (
+        <div className="flex gap-4">
+          <span className="mt-2 hidden h-px w-8 shrink-0 bg-samurai-red sm:block" />
+          <DynamicTextReveal block delay={0.6} className="text-[15px] font-light leading-relaxed text-white/55 md:text-lg md:leading-relaxed">
+            {highlight(body)}
+          </DynamicTextReveal>
+        </div>
+      )}
+    </motion.div>
   );
 }
 
@@ -150,43 +380,53 @@ export function Hero({ coverTitle, coverSubtitle, aboutDescription }: { coverTit
       </div>
 
       <div className="max-w-5xl w-full px-6 space-y-8 relative z-10">
-        <motion.div variants={STAGGER_VARIANTS} className="flex max-w-[330px] items-start gap-2 text-white/40 sm:max-w-none sm:items-center sm:gap-3">
-          <MapPin size={14} className="mt-0.5 shrink-0 text-samurai-red sm:mt-0" />
-          <DynamicTextReveal block delay={0.1} className="text-[10px] font-mono leading-relaxed tracking-[0.16em] text-white/40 uppercase sm:text-xs sm:leading-normal sm:tracking-[0.3em]">
-            Basé à Antananarivo, Madagascar • Disponible à l’international
-          </DynamicTextReveal>
+        {/* Location + availability */}
+        <motion.div
+          variants={STAGGER_VARIANTS}
+          className="flex flex-col gap-2 text-[10px] font-mono uppercase tracking-[0.25em] sm:flex-row sm:items-center sm:gap-4 sm:text-xs sm:tracking-[0.3em]"
+        >
+          <span className="flex items-center gap-2 text-white/50">
+            <MapPin size={13} className="shrink-0 text-samurai-red" />
+            <DynamicTextReveal delay={0.1}>Antananarivo, Madagascar</DynamicTextReveal>
+          </span>
+          <span className="hidden h-px w-6 bg-white/15 sm:block" />
+          <span className="flex items-center gap-2 text-white/35">
+            <span className="relative ml-[3px] flex h-1.5 w-1.5 shrink-0">
+              <span className="absolute inset-0 animate-ping rounded-full bg-samurai-red/70" />
+              <span className="relative h-1.5 w-1.5 rounded-full bg-samurai-red" />
+            </span>
+            <DynamicTextReveal delay={0.18}>Disponible à l’international</DynamicTextReveal>
+          </span>
         </motion.div>
-        
-        <div className="space-y-2">
-          <motion.h1 
+
+        <div className="space-y-4 md:space-y-5">
+          <motion.h1
             variants={STAGGER_VARIANTS}
-            className="text-4xl sm:text-6xl md:text-9xl font-serif font-bold text-white tracking-tighter leading-none relative overflow-hidden"
+            className="font-serif text-[clamp(2.75rem,14vw,8.5rem)] font-bold uppercase leading-[0.9] tracking-[-0.01em] text-white"
           >
-            <DynamicTextReveal as="span" barColor="bg-samurai-red" delay={0.25} duration={0.8}>
+            <DynamicTextReveal as="span" delay={0.25} duration={0.8}>
               {coverTitle || "Andi Armis"}
             </DynamicTextReveal>
           </motion.h1>
-          <motion.div 
-            variants={STAGGER_VARIANTS}
-            className="h-1 w-24 bg-samurai-red"
-          />
+
           {coverSubtitle && (
-            <DynamicTextReveal block delay={0.35} className="text-[11px] leading-relaxed tracking-[0.12em] sm:text-sm sm:tracking-widest md:text-base font-mono uppercase text-white/50">
-              {coverSubtitle}
-            </DynamicTextReveal>
+            <motion.div variants={STAGGER_VARIANTS} className="flex items-start gap-4">
+              <span className="mt-[0.55em] h-[3px] w-10 shrink-0 bg-samurai-red sm:w-16" />
+              <p className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.2em] text-white/55 [text-wrap:balance] sm:text-sm sm:tracking-[0.25em] md:text-base">
+                {coverSubtitle.split(/\s*&\s*/).map((part, i, arr) => (
+                  <React.Fragment key={i}>
+                    <span className="block sm:inline">
+                      <DynamicTextReveal delay={0.35 + i * 0.1}>{part}</DynamicTextReveal>
+                    </span>
+                    {i < arr.length - 1 && <span className="mx-3 hidden text-samurai-red sm:inline">&amp;</span>}
+                  </React.Fragment>
+                ))}
+              </p>
+            </motion.div>
           )}
         </div>
         
-        <motion.p 
-          variants={STAGGER_VARIANTS}
-          className="max-w-2xl text-[15px] md:text-2xl text-white/60 font-light leading-relaxed italic font-serif"
-        >
-          {aboutDescription && (
-            <DynamicTextReveal block delay={0.45} duration={0.8} className="text-[15px] md:text-2xl text-white/60 font-light leading-relaxed italic font-serif">
-              <span dangerouslySetInnerHTML={{ __html: aboutDescription }} />
-            </DynamicTextReveal>
-          )}
-        </motion.p>
+        {aboutDescription && <HeroIntro html={aboutDescription} />}
 
         <motion.div variants={STAGGER_VARIANTS} className="flex flex-wrap gap-3 pt-8 md:gap-6">
           <a 
@@ -315,10 +555,47 @@ function parseExperiencePoints(description: string = "") {
     });
 }
 
-function ExperienceCard({ exp, index, total }: { exp: any; index: number; total: number }) {
+const EXP_EASE = [0.22, 1, 0.36, 1] as const;
+
+function ExperienceCard({
+  exp,
+  index,
+  total,
+  minHeight,
+  onRestHeight,
+}: {
+  exp: any;
+  index: number;
+  total: number;
+  minHeight: number;
+  onRestHeight: (index: number, h: number) => void;
+}) {
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const open = hovered || pinned;
+  const openRef = React.useRef(open);
+  openRef.current = open;
+
+  const contentRef = React.useRef<HTMLDivElement | null>(null);
+  const hintRef = React.useRef<HTMLDivElement | null>(null);
+
+  // Natural (closed) height of this card's content — read only while closed,
+  // never forcing a reflow, so other cards' animations stay smooth.
+  useEffect(() => {
+    const content = contentRef.current;
+    const hint = hintRef.current;
+    if (!content || !hint) return;
+    const report = () => {
+      if (openRef.current) return;
+      onRestHeight(index, content.offsetHeight + hint.offsetHeight);
+    };
+    const ro = new ResizeObserver(report);
+    ro.observe(content);
+    report();
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const points = parseExperiencePoints(exp.description);
 
   return (
@@ -340,18 +617,20 @@ function ExperienceCard({ exp, index, total }: { exp: any; index: number; total:
           setPinned((p) => !p);
         }
       }}
-      className={`group relative flex h-full cursor-pointer flex-col border p-6 outline-none transition-colors duration-500 focus-visible:border-samurai-red/60 ${
+      className={`group relative cursor-pointer border p-6 outline-none transition-[background-color,border-color] duration-500 focus-visible:border-samurai-red/60 ${
         open ? "border-samurai-red/30 bg-white/[0.035]" : "border-white/5 bg-white/[0.02]"
       }`}
     >
-      {/* Left blade accent */}
+      {/* Left blade accent (transform only → GPU) */}
       <div
-        className={`absolute left-0 top-0 w-1 bg-samurai-red transition-all duration-500 ${open ? "h-full" : "h-0"}`}
+        className={`absolute left-0 top-0 h-full w-1 origin-top bg-samurai-red transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open ? "scale-y-100" : "scale-y-0"
+        }`}
       />
 
       {/* Toggle indicator */}
       <div
-        className={`absolute right-5 top-5 flex h-6 w-6 items-center justify-center border transition-all duration-500 ${
+        className={`absolute right-5 top-5 flex h-6 w-6 items-center justify-center border transition-[transform,border-color,color] duration-500 ${
           open ? "rotate-45 border-samurai-red text-samurai-red" : "border-white/10 text-white/40"
         }`}
         aria-hidden
@@ -359,69 +638,87 @@ function ExperienceCard({ exp, index, total }: { exp: any; index: number; total:
         <span className="text-sm leading-none">+</span>
       </div>
 
-      <div className="mb-4 pr-8">
-        <DynamicTextReveal delay={0.1 + index * 0.1} className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-samurai-red">
-          {exp.date}
-        </DynamicTextReveal>
-      </div>
-      <DynamicTextReveal as="h4" delay={0.2 + index * 0.1} className="mb-2 pr-8 text-xl font-serif font-bold text-white">
-        {exp.role}
-      </DynamicTextReveal>
-      <div className="mb-5">
-        <DynamicTextReveal delay={0.3 + index * 0.1} className="text-xs font-mono uppercase tracking-wider text-white/40">
-          {exp.company}
-        </DynamicTextReveal>
-      </div>
+      <div className="flex flex-col" style={{ minHeight: minHeight || undefined }}>
+        <div ref={contentRef}>
+          <div className="mb-4 pr-8">
+            <DynamicTextReveal delay={0.1 + index * 0.1} className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-samurai-red">
+              {exp.date}
+            </DynamicTextReveal>
+          </div>
+          <DynamicTextReveal as="h4" delay={0.2 + index * 0.1} className="mb-2 pr-8 text-xl font-serif font-bold text-white">
+            {exp.role}
+          </DynamicTextReveal>
+          <div className="mb-5">
+            <DynamicTextReveal delay={0.3 + index * 0.1} className="text-xs font-mono uppercase tracking-wider text-white/40">
+              {exp.company}
+            </DynamicTextReveal>
+          </div>
 
-      {/* Key points: titles always visible, details unfold */}
-      <ul className="space-y-3">
-        {points.map((pt, j) => (
-          <li key={j} className="relative pl-4">
-            <span
-              className={`absolute left-0 top-[0.6em] h-px transition-all duration-500 ${
-                open ? "w-2.5 bg-samurai-red" : "w-1.5 bg-white/30"
-              }`}
-            />
-            <div
-              className={`text-sm font-medium transition-colors duration-300 ${open ? "text-white/90" : "text-white/60"}`}
-            >
-              {pt.title}
-            </div>
-            {pt.body && (
-              <div
-                className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <p
-                    className={`pt-1.5 text-sm font-light leading-relaxed text-white/50 transition-all duration-500 ${
-                      open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"
-                    }`}
-                    style={{ transitionDelay: open ? `${80 + j * 70}ms` : "0ms" }}
-                  >
-                    {pt.body}
-                  </p>
+          {/* Key points: titles always visible, details unfold */}
+          <ul className="space-y-3">
+            {points.map((pt, j) => (
+              <li key={j} className="relative pl-4">
+                <span
+                  className={`absolute left-0 top-[0.6em] h-px w-2.5 origin-left transition-[transform,background-color] duration-500 ${
+                    open ? "scale-x-100 bg-samurai-red" : "scale-x-60 bg-white/30"
+                  }`}
+                />
+                <div className={`text-sm font-medium transition-colors duration-300 ${open ? "text-white/90" : "text-white/60"}`}>
+                  {pt.title}
                 </div>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+                {pt.body && (
+                  <motion.div
+                    initial={false}
+                    animate={{ height: open ? "auto" : 0 }}
+                    transition={{ duration: 0.45, ease: EXP_EASE, delay: open ? j * 0.06 : 0 }}
+                    className="overflow-hidden"
+                  >
+                    <motion.p
+                      initial={false}
+                      animate={{ opacity: open ? 1 : 0, y: open ? 0 : -6 }}
+                      transition={{ duration: 0.35, ease: EXP_EASE, delay: open ? 0.08 + j * 0.06 : 0 }}
+                      className="pt-1.5 text-sm font-light leading-relaxed text-white/50"
+                    >
+                      {pt.body}
+                    </motion.p>
+                  </motion.div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      {/* Hint */}
-      <div
-        className={`mt-auto pt-5 text-[9px] font-mono uppercase tracking-[0.3em] transition-colors duration-300 ${
-          open ? "text-samurai-red/70" : "text-white/25"
-        }`}
-      >
-        {pinned ? "Réduire" : open ? "Cliquer pour épingler" : "Voir les détails"}
+        {/* Hint */}
+        <div
+          ref={hintRef}
+          className={`mt-auto pt-5 text-[9px] font-mono uppercase tracking-[0.3em] transition-colors duration-300 ${
+            open ? "text-samurai-red/70" : "text-white/25"
+          }`}
+        >
+          {pinned ? "Réduire" : open ? "Cliquer pour épingler" : "Voir les détails"}
+        </div>
       </div>
     </motion.div>
   );
 }
 
 export function Experience({ experiences }: { experiences: any[] }) {
+  // Each card unfolds on its own; closed cards share the tallest resting height
+  const [restHeights, setRestHeights] = useState<Record<number, number>>({});
+  const [multiColumn, setMultiColumn] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setMultiColumn(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  // Single column (mobile): no need to equalise heights
+  const restHeight = multiColumn ? Math.max(0, ...Object.values(restHeights)) : 0;
+  const reportRestHeight = React.useCallback((i: number, h: number) => {
+    setRestHeights((prev) => (prev[i] === h ? prev : { ...prev, [i]: h }));
+  }, []);
+
   return (
     <section>
       <div className="flex items-center gap-4 mb-12">
@@ -431,12 +728,61 @@ export function Experience({ experiences }: { experiences: any[] }) {
         </DynamicTextReveal>
       </div>
 
-      <div className="mx-auto grid max-w-4xl items-stretch gap-4 md:grid-cols-3">
+      <div className="mx-auto grid max-w-4xl items-start gap-4 md:grid-cols-3">
         {experiences.map((exp, i, arr) => (
-          <ExperienceCard key={exp.id || i} exp={exp} index={i} total={arr.length} />
+          <ExperienceCard
+            key={exp.id || i}
+            exp={exp}
+            index={i}
+            total={arr.length}
+            minHeight={restHeight}
+            onRestHeight={reportRestHeight}
+          />
         ))}
       </div>
     </section>
+  );
+}
+
+const TAG_VARIANTS = {
+  hidden: { opacity: 0, y: 10, scale: 0.92 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
+function SkillTag({ name }: { name: string }) {
+  // Subtle magnetic pull toward the pointer
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 300, damping: 18, mass: 0.4 });
+  const y = useSpring(my, { stiffness: 300, damping: 18, mass: 0.4 });
+
+  return (
+    <motion.span variants={TAG_VARIANTS} className="inline-block">
+    <motion.span
+      style={{ x, y }}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        mx.set(((e.clientX - r.left) / r.width - 0.5) * 8);
+        my.set(((e.clientY - r.top) / r.height - 0.5) * 6 - 2);
+      }}
+      onPointerLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+      whileTap={{ scale: 0.92 }}
+      className="group/tag relative block cursor-default select-none overflow-hidden border border-white/5 bg-white/5 px-4 py-2 transition-[border-color,opacity,box-shadow] duration-300 hover:!opacity-100 hover:border-samurai-red/60 hover:shadow-[0_8px_24px_-10px_rgba(179,38,38,0.7)] active:border-samurai-red/60 group-hover/tags:opacity-45"
+    >
+      {/* Red fill sweep */}
+      <span className="pointer-events-none absolute inset-0 -translate-x-[101%] bg-gradient-to-r from-samurai-red/25 to-samurai-red/5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tag:translate-x-0 group-active/tag:translate-x-0" />
+      {/* Corner ticks */}
+      <span className="pointer-events-none absolute left-0 top-0 h-1.5 w-1.5 border-l border-t border-samurai-red opacity-0 transition-opacity duration-300 group-hover/tag:opacity-100" />
+      <span className="pointer-events-none absolute bottom-0 right-0 h-1.5 w-1.5 border-b border-r border-samurai-red opacity-0 transition-opacity duration-300 group-hover/tag:opacity-100" />
+      <span className="relative text-[10px] font-mono uppercase tracking-widest text-white/60 transition-colors duration-300 group-hover/tag:text-white group-active/tag:text-white">
+        {name}
+      </span>
+    </motion.span>
+    </motion.span>
   );
 }
 
@@ -496,18 +842,17 @@ export function Skills({ skills }: { skills: any[] }) {
               {category.description}
             </p>
             {!category.showLevels && (
-              <div className="flex flex-wrap gap-3">
+              <motion.div
+                className="group/tags flex flex-wrap gap-3"
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.3 }}
+                variants={{ hidden: {}, show: { transition: { staggerChildren: 0.035 } } }}
+              >
                 {category.skills.map((skill, k) => (
-                  <span
-                    key={skill.id || `${skill.name}-${k}`}
-                    className="px-4 py-2 bg-white/5 border border-white/5 hover:border-samurai-red/30 transition-all duration-300"
-                  >
-                    <DynamicTextReveal className="text-white/60 text-[10px] font-mono uppercase tracking-widest hover:text-white">
-                      {skill.name}
-                    </DynamicTextReveal>
-                  </span>
+                  <SkillTag key={skill.id || `${skill.name}-${k}`} name={skill.name} />
                 ))}
-              </div>
+              </motion.div>
             )}
             {category.skills.some((skill) => typeof skill.level === "number") && (
               <div className="mt-8 space-y-5">
