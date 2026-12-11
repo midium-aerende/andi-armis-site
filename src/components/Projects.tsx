@@ -271,20 +271,20 @@ export function ProjectCard({ proj, index, active, onRevealed, onOpen, onLike, f
 
               <motion.div
                 variants={LINE_VARIANTS}
-                className="h-px w-8 origin-left bg-samurai-red transition-[width] duration-500 group-hover:w-full"
+                className="h-px w-8 origin-left bg-samurai-red transition-[width] duration-500 group-hover:w-full [@media(hover:none)]:w-16"
               />
 
               {/* Hover details: smooth height via grid rows */}
-              <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-out group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]">
+              <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-out group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] [@media(hover:none)]:grid-rows-[1fr]">
                 <div className="overflow-hidden">
-                  <div className="translate-y-3 opacity-0 transition-all delay-75 duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                  <div className="translate-y-3 opacity-0 transition-all delay-75 duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
                     <p className="mb-4 mt-4 line-clamp-2 text-xs font-light leading-relaxed text-white/60">
                       {proj.desc}
                     </p>
                     <div className="flex items-center justify-between pb-2">
                       <button
                         onClick={(e) => onLike(e, proj)}
-                        className={`flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest transition-colors ${proj.likedByUser ? "text-samurai-red" : "text-white/40 hover:text-white"}`}
+                        className={`-m-2 flex items-center gap-2 p-2 text-[10px] font-mono uppercase tracking-widest transition-colors ${proj.likedByUser ? "text-samurai-red" : "text-white/40 hover:text-white"}`}
                       >
                         <motion.span whileTap={{ scale: 1.4 }} className="inline-flex">
                           <Heart size={14} className={proj.likedByUser ? "fill-current" : ""} />
