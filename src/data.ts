@@ -206,56 +206,72 @@ export const initialData = {
         type: "embed"
     }],
     skills: [
-        { name: "Javascript / Java", level: 90 },
-        { name: "Python / OpenCV", level: 85 },
-        { name: "Three.js / Babylon.js", level: 95 },
-        { name: "HTML / CSS", level: 98 },
-        { name: "WordPress", level: 80 },
-        { name: "PHP / Symfony", level: 75 },
-        { name: "Shopify / Prestashop", level: 70 },
-        { name: "Blender / SolidWorks", level: 95 },
-        { name: "Photoshop / AfterEffect", level: 90 },
-        { name: "Illustrator", level: 85 }
+        { name: "Three.js", category: "Développement" },
+        { name: "Babylon.js", category: "Développement" },
+        { name: "WebGL", category: "Développement" },
+        { name: "React", category: "Développement" },
+        { name: "Next.js", category: "Développement" },
+        { name: "TypeScript", category: "Développement" },
+        { name: "JavaScript", category: "Développement" },
+        { name: "Tailwind CSS", category: "Développement" },
+        { name: "HTML / CSS", category: "Développement" },
+        { name: "PHP", category: "Développement" },
+        { name: "Symfony", category: "Développement" },
+        { name: "Python", category: "Développement" },
+        { name: "OpenCV", category: "Développement" },
+        { name: "Firebase", category: "Développement" },
+        { name: "WordPress", category: "Développement" },
+        { name: "Shopify", category: "Développement" },
+        { name: "PrestaShop", category: "Développement" },
+        { name: "Blender", level: 95, category: "Création & 3D" },
+        { name: "Cinema 4D", category: "Création & 3D" },
+        { name: "Unreal Engine", category: "Création & 3D" },
+        { name: "SolidWorks", level: 95, category: "Création & 3D" },
+        { name: "After Effects", level: 90, category: "Création & 3D" },
+        { name: "Premiere Pro", category: "Création & 3D" },
+        { name: "Photoshop", level: 90, category: "Création & 3D" },
+        { name: "Illustrator", level: 85, category: "Création & 3D" },
+        { name: "Figma", category: "Création & 3D" }
     ],
     experiencesPro: [{
         id: 1,
         periode: "Août 2025",
         poste: "Motion Designer",
         entreprise: "Advitrust",
-        description: "Animation visuelle • Conception Vidéo • Création de contenus animés pour les réseaux sociaux • Montage vidéo et post-production",
+        description: "Conception & Animation 2D/3D : Création de capsules vidéo dynamiques pensées pour maximiser l’engagement sur les réseaux sociaux.\n\nPost-production complète : Montage rythmé, habillage graphique et habillage sonore pour renforcer l’identité visuelle de la marque.",
         link: "#exp-advitrust-detail"
     }, {
         id: 2,
         periode: "2025",
-        poste: "Graphiste Généraliste 3D",
-        entreprise: "Axiom",
-        description: "Conception immobilière • Modélisation 3D • Rendus visuels",
+        poste: "Généraliste 3D",
+        entreprise: "AXIOM",
+        description: "Visualisation architecturale : Modélisation précise et création de rendus photoréalistes pour valoriser des projets immobiliers avant construction.\n\nAide à la vente : Mise en scène des espaces et des lumières pour permettre aux acheteurs de se projeter instantanément.",
         link: "#exp-axiom-detail"
     }, {
         id: 3,
         periode: "Nov 2021 – Mai 2022",
-        poste: "Graphiste 3D",
+        poste: "Graphiste 3D Temps Réel",
         entreprise: "W3D",
-        description: "3D • Temps réel • Publicité",
+        description: "Production publicitaire : Modélisation, texturing et optimisation d’assets 3D destinés à des campagnes visuelles et des environnements temps réel.\n\nRigueur technique : Respect strict des contraintes de performance (low-poly, baking) sans compromis sur le rendu final.",
         link: "#exp-w3d-detail"
     }],
     settings: {
         coverTitle: "ANDI ARMIS",
-        coverSubtitle: "Développeur Full-Stack & Graphiste 3D",
-        aboutDescription: "Professionnel polyvalent en développement web et création 3D, avec une expertise dans la création d'applications interactives et la personnalisation 3D en temps réel.<br>J'aime relever des défis complexes et m'adapter à des environnements variés."
+        coverSubtitle: "Développeur Web Interactif & Artiste 3D Temps Réel",
+        aboutDescription: "Donnez du relief à vos produits et à vos idées.<br><br>J’accompagne les marques, agences et studios dans la création d’expériences web immersives, de configurateurs 3D sur mesure et de contenus visuels à fort impact. Là où la technique rencontre l’esthétique pour captiver vos clients et accélérer vos ventes."
     },
     faqs: [
-        { id: 'faq_0', q: "Quels services proposez-vous ?", a: "Je propose une gamme complète de services incluant le développement web Full-Stack (sites vitrines, applications complexes, e-commerce), la création 3D (modélisation, texturing, rendu photoréaliste) et le développement interactif (expériences 3D en temps réel avec Three.js, intégrations VR/AR).", order: 0 },
-        { id: 'faq_1', q: "Quelles technologies utilisez-vous ?", a: "Pour le développement web, j'utilise des technologies modernes comme Vue.js, Node.js et Firebase. Pour la 3D, je maîtrise des outils comme Blender et Substance Painter. J'intègre le tout avec des bibliothèques comme Three.js pour créer des expériences web immersives.", order: 1 },
-        { id: 'faq_2', q: "Combien coûte un projet ?", a: "Chaque projet est unique. Je vous invite à me contacter pour discuter de vos besoins et obtenir un devis personnalisé.", order: 2 },
-        { id: 'faq_3', q: "Proposez-vous des services de maintenance ?", a: "Oui, je propose des contrats de maintenance pour assurer la sécurité, les mises à jour et les performances de votre site ou application. Je peux aussi intervenir ponctuellement pour des besoins spécifiques. N'hésitez pas à me contacter pour en discuter.", order: 3 },
-        { id: 'faq_4', q: "Quel est votre processus de collaboration ?", a: "Mon processus est simple et transparent :\n\nBriefing pour comprendre vos objectifs.\n\nDevis détaillé.\n\nMaquettes et conception.\n\nDéveloppement avec des points de suivi réguliers.\n\nLivraison et formation.\n\nMaintenance (optionnelle).", order: 4 },
-        { id: 'faq_5', q: "Pouvez-vous intégrer des modèles 3D à un site web existant ?", a: "Absolument. Grâce à des technologies comme Three.js ou Babylon.js, je peux intégrer des visualiseurs 3D interactifs, des configurateurs de produits ou des animations directement dans votre site, qu'il soit récent ou plus ancien.", order: 5 },
-        { id: 'faq_6', q: "Travaillez-vous avec des clients à l'international ?", a: "Oui, je travaille avec des clients du monde entier. La communication se fait facilement par e-mail, visioconférence et outils de gestion de projet. La distance n'est pas un obstacle pour collaborer efficacement.", order: 6 }
+        { id: 'faq_0', q: "Quels services proposez-vous concrètement ?", a: "J’interviens sur toute la chaîne de création digitale : développement de sites web modernes et interactifs, intégration de configurateurs 3D en ligne (e-commerce, immobilier, industrie), modélisation/rendu 3D photoréaliste et création de vidéos motion design.", order: 0 },
+        { id: 'faq_1', q: "Pourquoi faire appel à un profil hybride (Développeur + Artiste 3D) ?", a: "Dans un projet classique, le développeur et le graphiste 3D peinent souvent à se comprendre, ce qui ralentit la production. En maîtrisant les deux mondes, j’optimise mes modèles 3D dès leur création pour le web. Vous gagnez en rapidité, en cohérence visuelle et en performance.", order: 1 },
+        { id: 'faq_2', q: "Pouvez-vous intégrer des modèles 3D à un site web existant (Shopify, WordPress, React...) ?", a: "Tout à fait. Que votre site tourne sous Shopify, WordPress, PrestaShop ou une architecture sur mesure (React, Next.js), je peux y intégrer des visionneuses 3D interactives légères et rapides, sans alourdir le temps de chargement de vos pages.", order: 2 },
+        { id: 'faq_3', q: "Quel est votre processus de collaboration ?", a: "Échange & Cadrage : Compréhension de vos objectifs, de votre cible et de vos contraintes techniques.\n\nPrototypage / Maquettage : Validation de la direction artistique et de l’ergonomie avant le développement lourd.\n\nProduction & Suivi : Développement et création 3D avec des points d’étape réguliers pour ajuster les détails.\n\nLivraison & Déploiement : Mise en ligne, tests de performance sur mobile/desktop et prise en main.", order: 3 },
+        { id: 'faq_4', q: "Combien coûte un projet ?", a: "Chaque projet étant unique, je travaille sur devis personnalisé. Une animation vidéo courte ou une intégration 3D simple démarre sur un budget accessible, tandis qu’un configurateur complet sur mesure demande un investissement plus conséquent. Contactez-moi avec les grandes lignes de votre besoin pour obtenir une estimation sous 24h.", order: 4 },
+        { id: 'faq_5', q: "Proposez-vous un suivi ou de la maintenance après livraison ?", a: "Oui. Une fois le projet en ligne, je reste disponible pour assurer les mises à jour techniques, l’ajout de nouveaux produits dans vos configurateurs 3D ou l’évolution de vos fonctionnalités.", order: 5 },
+        { id: 'faq_6', q: "Travaillez-vous avec des clients à l’international ?", a: "Oui, régulièrement. Basé à Antananarivo (fuseau horaire UTC+3, très proche de l’Europe), je travaille à distance en français et en anglais avec des clients partout dans le monde, en utilisant des outils collaboratifs fluides (Figma, Notion, GitHub, Slack/Meet).", order: 6 }
     ],
     testimonials: [
-        { id: 't1', name: "Rovalux", role: "Directeur Marketing", content: "Andi a réalisé un travail exceptionnel sur notre configurateur 3D. Sa double compétence technique et artistique est un vrai plus.", order: 0 },
-        { id: 't2', name: "Khalam", role: "CEO chez Creative-Studio", content: "Un professionnel très réactif et à l'écoute. Les animations 3D produites ont dépassé nos attentes.", order: 1 },
-        { id: 't3', name: "YoupiHost", role: "Développeur Freelance", content: "Collaborer avec Andi a été un plaisir. Son code est propre et ses intégrations Three.js sont impressionnantes.", order: 2 }
+        { id: 't1', name: "Rovalux", role: "Directeur Marketing", content: "Andi a réalisé un travail exceptionnel sur notre configurateur 3D. Sa double compétence technique et artistique nous a permis de gagner un temps précieux et d’offrir une vraie valeur ajoutée à nos clients.", order: 0 },
+        { id: 't2', name: "Khalam", role: "CEO chez Creative-Studio", content: "Un professionnel très réactif, force de proposition et à l’écoute. Les animations 3D produites ont largement dépassé nos attentes et boosté nos campagnes.", order: 1 },
+        { id: 't3', name: "YoupiHost", role: "Développeur Freelance", content: "Collaborer avec Andi est un vrai plaisir. Son code est propre, structuré, et ses intégrations Three.js tournent avec une fluidité impressionnante.", order: 2 }
     ]
 };

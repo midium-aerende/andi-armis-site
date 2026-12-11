@@ -16,6 +16,34 @@
     @apply bg-[#0D0D10] text-white selection:bg-samurai-red/40;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
+  /* No text selection, no tap highlight, no double-tap zoom */
+  html {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Form fields stay usable (typing, selecting, pasting) */
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  /* iOS zooms into fields with font-size < 16px on focus */
+  @media (max-width: 768px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -26,6 +54,13 @@
   .custom-cursor-active [role="button"],
   .custom-cursor-active .cursor-pointer {
     cursor: none !important;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  #custom-interactive-cursor,
+  #custom-cursor-trail {
+    display: none !important;
   }
 }
 
@@ -104,6 +139,97 @@ input:-webkit-autofill:active {
   100% { opacity: 1; }
 }
 
+/* Word-by-word masked rise reveal */
+@keyframes word-rise {
+  0%   { transform: translateY(105%) rotate(4deg); opacity: 0; filter: blur(6px); }
+  40%  { opacity: 1; }
+  100% { transform: translateY(0) rotate(0); opacity: 1; filter: blur(0); }
+}
+
+@keyframes block-rise {
+  0%   { transform: translateY(14px); opacity: 0; filter: blur(8px); }
+  100% { transform: translateY(0); opacity: 1; filter: blur(0); }
+}
+
+.reveal-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for descenders / italic overhang without clipping */
+  padding: 0 0.06em 0.14em;
+  margin: 0 -0.06em -0.14em;
+}
+
+.reveal-word,
+.reveal-block {
+  opacity: 0;
+}
+
+.reveal-word {
+  display: inline-block;
+  transform-origin: 0% 100%;
+}
+
+.reveal-word.is-in {
+  animation-name: word-rise;
+  animation-fill-mode: both;
+}
+
+.reveal-block.is-in {
+  animation-name: block-rise;
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-word, .reveal-block { opacity: 1; animation: none !important; }
+}
+
+/* Custom cursor click ripple */
+@keyframes cursor-ripple {
+  0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; border-width: 2px; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; border-width: 0.5px; }
+}
+
+.cursor-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid rgb(220 38 38);
+  pointer-events: none;
+  animation: cursor-ripple 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* "Démarrer un projet" echo hover */
+@keyframes echo-ring {
+  0%   { outline-offset: 0px; opacity: 0.9; }
+  100% { outline-offset: 22px; opacity: 0; }
+}
+
+.echo-ring {
+  position: absolute;
+  inset: 0;
+  outline: 1px solid rgb(220 38 38);
+  outline-offset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.echo-btn:hover .echo-ring,
+.echo-btn:focus-visible .echo-ring {
+  animation: echo-ring 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.echo-btn:hover .echo-ring:nth-child(2),
+.echo-btn:focus-visible .echo-ring:nth-child(2) { animation-delay: 0.5s; }
+.echo-btn:hover .echo-ring:nth-child(3),
+.echo-btn:focus-visible .echo-ring:nth-child(3) { animation-delay: 1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .echo-btn:hover .echo-ring { animation: none; }
+}
+
 /* Hide default cursor on desktop when interactive custom cursor is enabled */
 @media (hover: hover) and (pointer: fine) {
   body, button, a, input, textarea, select, [role="button"], .cursor-pointer {
@@ -118,4 +244,3 @@ input:-webkit-autofill:active {
 .animate-fade-in-delayed {
   animation: fade-in-delayed 0.75s cubic-bezier(0.77, 0, 0.175, 1) forwards;
 }
-

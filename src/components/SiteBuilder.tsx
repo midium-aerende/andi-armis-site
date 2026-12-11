@@ -76,7 +76,7 @@ export default function SiteBuilder({ isOpen = true, onClose, currentSettings, o
             coverSubtitle: gen?.coverSubtitle || initialData.settings.coverSubtitle,
             aboutDescription: about?.description || initialData.settings.aboutDescription,
             experiences: exp.length > 0 ? exp : initialData.experiencesPro.map(e => ({ id: `exp_${e.id}`, role: e.poste, company: e.entreprise, date: e.periode, description: e.description, order: e.id })),
-            skills: sk.length > 0 ? sk : initialData.skills.map((s, i) => ({ id: `skill_${i}`, name: s.name, level: s.level, category: s.name.includes('Blender') ? "Création & 3D" : "Développement", order: i })),
+            skills: sk.length > 0 ? sk : initialData.skills.map((s, i) => ({ id: `skill_${i}`, name: s.name, level: s.level, category: s.category, order: i })),
             portfolioProjects: proj.length > 0 ? proj : [
               ...initialData.projects.map((p, i) => ({ id: `web_${p.id}`, name: p.title, desc: p.description, category: "Web & Interactif", link: p.link, image: p.image, order: i })),
               ...initialData.videoProjects.map((p, i) => ({ id: `video_${p.id}`, name: p.title, desc: p.description, category: "Vidéo & Animation", link: p.source, image: p.thumbnail, order: i + 100 })),
@@ -190,7 +190,7 @@ export default function SiteBuilder({ isOpen = true, onClose, currentSettings, o
             await saveDocument('skills', id, {
               name: s.name,
               level: s.level,
-              category: s.name.includes('Blender') || s.name.includes('Photoshop') || s.name.includes('Illustrator') || s.name.includes('SolidWorks') || s.name.includes('AfterEffect') ? "Création & 3D" : "Développement",
+              category: s.category,
               order: i
             });
           }
@@ -561,15 +561,17 @@ export default function SiteBuilder({ isOpen = true, onClose, currentSettings, o
                                 onMoveDown={idx < skills.length - 1 ? () => handleMoveItem('skills', idx, 1) : undefined}
                               >
                                 <Input label="Nom" value={skill.name} onChange={v => handleUpdateItem('skills', skill.id, 'name', v)} />
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                  <Select 
-                                    label="Catégorie" 
-                                    value={skill.category} 
-                                    options={["Développement", "Création & 3D"]} 
-                                    onChange={v => handleUpdateItem('skills', skill.id, 'category', v)} 
-                                  />
-                                  <RangeInput label="Niveau" value={skill.level} onChange={v => handleUpdateItem('skills', skill.id, 'level', v)} />
-                                </div>
+                                <Select 
+                                  label="Catégorie" 
+                                  value={skill.category} 
+                                  options={["Développement", "Création & 3D"]} 
+                                  onChange={v => handleUpdateItem('skills', skill.id, 'category', v)} 
+                                />
+                                <RangeInput
+                                  label="Niveau"
+                                  value={skill.level ?? 80}
+                                  onChange={v => handleUpdateItem('skills', skill.id, 'level', v)}
+                                />
                               </ItemCard>
                             </div>
                           ))}
@@ -729,36 +731,6 @@ function Input({ label, value, onChange, type = "text" }: { label: string, value
   );
 }
 
-function RangeInput({ label, value, onChange }: { label: string, value: number, onChange: (v: number) => void }) {
-  return (
-    <div className="space-y-2">
-      <div className="flex justify-between items-center">
-        <label className="text-[9px] font-mono text-white/20 uppercase tracking-widest">{label}</label>
-        <span className="text-[10px] font-mono text-samurai-red font-bold">{value}%</span>
-      </div>
-      <div className="group relative h-10 flex items-center">
-        <div className="absolute inset-0 flex items-center pointer-events-none">
-          <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-samurai-red/30 transition-all duration-300" 
-              style={{ width: `${value}%` }}
-            />
-          </div>
-        </div>
-        <input 
-          type="range"
-          min="0"
-          max="100"
-          step="1"
-          value={value}
-          onChange={(e) => onChange(parseInt(e.target.value))}
-          className="relative w-full h-full bg-transparent appearance-none cursor-pointer z-10 accent-samurai-red"
-        />
-      </div>
-    </div>
-  );
-}
-
 function TextArea({ label, value, onChange }: { label: string, value: any, onChange: (v: string) => void }) {
   return (
     <div className="space-y-2">
@@ -784,6 +756,25 @@ function Select({ label, value, options, onChange }: { label: string, value: any
       >
         {options.map(opt => <option key={opt} value={opt} className="bg-samurai-ink">{opt}</option>)}
       </select>
+    </div>
+  );
+}
+
+function RangeInput({ label, value, onChange }: { label: string, value: number, onChange: (v: number) => void }) {
+  return (
+    <div className="space-y-2">
+      <div className="flex justify-between items-center">
+        <label className="text-[9px] font-mono text-white/20 uppercase tracking-widest">{label}</label>
+        <span className="text-[10px] font-mono text-samurai-red font-bold">{value}%</span>
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-samurai-red"
+      />
     </div>
   );
 }

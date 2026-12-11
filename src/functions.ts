@@ -21,6 +21,107 @@ import {
 import app, { db as firestoreDb, rtdb as realtimeDb, auth } from "./firebase";
 import { initialData } from "./data";
 
+function containsCorruptedFrenchText(value: string) {
+    return /\p{L}\?\p{L}/u.test(value);
+}
+
+function getDefaultCollectionDocuments(collectionName: string) {
+    switch (collectionName) {
+        case "skills":
+            return initialData.skills.map((skill, order) => ({
+                id: `skill_${order}`,
+                ...skill,
+                order
+            }));
+        case "experiences":
+            return initialData.experiencesPro.map((experience) => ({
+                id: `exp_${experience.id}`,
+                role: experience.poste,
+                company: experience.entreprise,
+                date: experience.periode,
+                description: experience.description,
+                order: experience.id
+            }));
+        case "portfolio_projects":
+            return [
+                ...initialData.projects.map((project, order) => ({
+                    id: `web_${project.id}`,
+                    name: project.title,
+                    desc: project.description,
+                    category: "Web & Interactif",
+                    order
+                })),
+                ...initialData.videoProjects.map((project, index) => ({
+                    id: `video_${project.id}`,
+                    name: project.title,
+                    desc: project.description,
+                    category: "Vidéo & Animation",
+                    order: index + 100
+                })),
+                ...initialData.graphicProjects.map((project, index) => ({
+                    id: `graphic_${project.id}`,
+                    name: project.title,
+                    desc: project.description,
+                    category: "Design Graphique",
+                    order: index + 200
+                }))
+            ];
+        case "faqs":
+            return initialData.faqs;
+        case "testimonials":
+            return initialData.testimonials;
+        default:
+            return [];
+    }
+}
+
+function restoreCorruptedDocumentText(collectionName: string, documentData: any, defaultsById: Map<string, any>) {
+    const defaults = defaultsById.get(documentData.id);
+    if (!defaults) return documentData;
+
+    const identityFields: Record<string, string> = {
+        skills: "name",
+        experiences: "role",
+        portfolio_projects: "name",
+        faqs: "q",
+        testimonials: "name"
+    };
+    const identityField = identityFields[collectionName];
+    if (
+        identityField &&
+        typeof documentData[identityField] === "string" &&
+        !containsCorruptedFrenchText(documentData[identityField]) &&
+        documentData[identityField] !== defaults[identityField]
+    ) {
+        return documentData;
+    }
+
+    const textFields: Record<string, string[]> = {
+        skills: ["name", "category"],
+        experiences: ["role", "company", "date", "description"],
+        portfolio_projects: ["name", "desc", "category"],
+        faqs: ["q", "a"],
+        testimonials: ["name", "role", "content"]
+    };
+
+    const repaired = { ...documentData };
+    for (const field of textFields[collectionName] || []) {
+        if (
+            typeof repaired[field] === "string" &&
+            containsCorruptedFrenchText(repaired[field]) &&
+            typeof defaults[field] === "string"
+        ) {
+            repaired[field] = defaults[field];
+        }
+    }
+
+    if (collectionName === "skills" && typeof defaults.level === "number" && typeof repaired.level !== "number") {
+        repaired.level = defaults.level;
+    }
+
+    return repaired;
+}
+
 enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',
@@ -267,7 +368,16 @@ export async function getGeneralSettings() {
         const docRef = doc(firestoreDb, "settings", "general");
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-            return docSnap.data();
+            const settings = { ...docSnap.data() };
+            for (const field of ["coverTitle", "coverSubtitle"]) {
+                if (
+                    typeof settings[field] === "string" &&
+                    containsCorruptedFrenchText(settings[field])
+                ) {
+                    settings[field] = initialData.settings[field];
+                }
+            }
+            return settings;
         } else {
             return {
                 coverTitle: initialData.settings.coverTitle || "ANDI ARMIS",
@@ -293,7 +403,15 @@ export async function getAboutSettings() {
         const docRef = doc(firestoreDb, "settings", "about");
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-            return docSnap.data();
+            const settings = docSnap.data();
+            if (typeof settings.description === "string" && !containsCorruptedFrenchText(settings.description)) {
+                return settings;
+            }
+
+            console.warn("Firestore about description is missing or contains corrupted text; using fallback.");
+            return {
+                description: initialData.settings.aboutDescription
+            };
         } else {
             return {
                 description: initialData.settings.aboutDescription
@@ -439,7 +557,12 @@ export async function getCollection(collectionName: string) {
     try {
         const q = collection(firestoreDb, collectionName);
         const querySnapshot = await getDocs(q);
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const defaultsById = new Map<string, any>(
+            getDefaultCollectionDocuments(collectionName).map(defaultDocument => [defaultDocument.id, defaultDocument] as [string, any])
+        );
+        const data = querySnapshot.docs
+            .map(doc => ({ id: doc.id, ...doc.data() }))
+            .map(documentData => restoreCorruptedDocumentText(collectionName, documentData, defaultsById));
         
         if (collectionName === 'portfolio_projects') {
             return await autoMergeProjects(data);
@@ -517,7 +640,7 @@ export async function migrateDataToFirebase() {
             await saveDocument('skills', id, {
                 name: s.name,
                 level: s.level,
-                category: s.name.includes('Blender') || s.name.includes('Photoshop') || s.name.includes('Illustrator') || s.name.includes('SolidWorks') || s.name.includes('AfterEffect') ? "Création & 3D" : "Développement",
+                category: s.category,
                 order: i
             });
         }

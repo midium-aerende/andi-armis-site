@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import App from './App.tsx';
 import SiteBuilder from './components/SiteBuilder.tsx';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
+// @ts-expect-error CSS imports are handled by the bundler.
 import './index.css';
 
 import ErrorBoundary from './components/ErrorBoundary';
