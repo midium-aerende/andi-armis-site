@@ -186,7 +186,7 @@ export const initialData = {
         id: 9,
         title: "InteractTrano",
         description: "Visite virtuelle 3D interactive d'une maison, jouable au clavier, à la souris, à la manette et sur mobile (tactile & gyroscope).",
-        image: "/interacttrano.jpg",
+        image: "/interacttrano.jpg?v=2",
         link: "https://interacttrano.web.app/"
     }],
     videoProjects: [{
