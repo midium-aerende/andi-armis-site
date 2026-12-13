@@ -60,7 +60,7 @@ export function FeaturedProject() {
       initial={{ opacity: 0 }}
       animate={inView ? { opacity: 1 } : undefined}
       transition={{ duration: 0.2 }}
-      className="relative mb-20"
+      className="relative -mx-6 mb-20 sm:-mx-10 lg:-mx-32 xl:-mx-44"
     >
       {/* Katana slash across the top */}
       <motion.div
@@ -74,11 +74,11 @@ export function FeaturedProject() {
         initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
         animate={inView ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
         transition={{ delay: reduce ? 0 : 0.25, duration: reduce ? 0 : 0.9, ease: [0.76, 0, 0.24, 1] }}
-        className="grid overflow-hidden border border-white/10 bg-samurai-ink lg:grid-cols-[1.35fr_1fr]"
+        className="grid overflow-hidden lg:grid-cols-[1.35fr_1fr]"
       >
         {/* ── Screenshot showcase ── */}
         <div
-          className="group relative aspect-video overflow-hidden bg-black lg:aspect-auto lg:min-h-[440px]"
+          className="group relative aspect-video lg:aspect-auto lg:min-h-[480px]"
           onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
           onPointerLeave={() => setPaused(false)}
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -89,6 +89,8 @@ export function FeaturedProject() {
             touchX.current = null;
           }}
         >
+          {/* Image layer — bleeds under the info panel on desktop, faded into the page on both sides */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 right-0 overflow-hidden lg:-right-[74%]">
           <AnimatePresence initial={false}>
             <motion.img
               key={shot}
@@ -106,21 +108,24 @@ export function FeaturedProject() {
               className="absolute inset-0 h-full w-full object-cover"
             />
           </AnimatePresence>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-samurai-ink" />
+            {/* Left fade */}
+            <div className="absolute inset-y-0 left-0 w-[16%] bg-gradient-to-r from-[#0D0D10] via-[#0D0D10]/60 to-transparent lg:w-[24%]" />
+            {/* Right fade: narrow on mobile, wide under the text on desktop */}
+            <div className="absolute inset-y-0 right-0 w-[16%] bg-gradient-to-l from-[#0D0D10] via-[#0D0D10]/60 to-transparent lg:w-[58%] lg:bg-[linear-gradient(to_left,#0D0D10_0%,rgba(13,13,16,0.92)_45%,rgba(13,13,16,0.55)_75%,transparent_100%)]" />
+            {/* Top / bottom fades */}
+            <div className="absolute inset-x-0 top-0 h-[22%] bg-gradient-to-b from-[#0D0D10] via-[#0D0D10]/40 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/50 to-transparent lg:h-[30%]" />
+          </div>
 
           {/* Label — same language as the section headers: red hairline + mono caps */}
-          <div className="absolute left-5 top-5 flex items-center gap-3">
+          <div className="absolute left-[12%] top-6 flex items-center gap-3 sm:left-10 lg:left-32 xl:left-44">
             <span className="h-px w-8 bg-samurai-red" />
             <span className="text-[9px] font-mono font-bold uppercase tracking-[0.35em] text-white/80 [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]">
               Pièce maîtresse
             </span>
           </div>
-          {/* Corner brackets */}
-          <span className="pointer-events-none absolute left-2 top-2 h-3 w-3 border-l border-t border-samurai-red/70" />
-          <span className="pointer-events-none absolute bottom-2 right-2 h-3 w-3 border-b border-r border-samurai-red/70 lg:hidden" />
-
           {/* Caption + progress */}
-          <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
+          <div className="absolute bottom-5 left-[12%] right-[12%] flex items-end justify-between gap-4 sm:left-10 sm:right-10 lg:left-32 lg:right-4 xl:left-44">
             <AnimatePresence mode="wait">
               <motion.span
                 key={shot}
@@ -168,7 +173,7 @@ export function FeaturedProject() {
           initial="hidden"
           animate={inView ? "show" : "hidden"}
           variants={{ hidden: {}, show: { transition: { delayChildren: 0.7, staggerChildren: 0.08 } } }}
-          className="flex min-w-0 flex-col justify-center gap-3 p-5 sm:gap-5 sm:p-8 lg:p-10"
+          className="relative z-10 flex min-w-0 flex-col justify-center gap-3 px-6 py-5 sm:gap-5 sm:px-10 sm:py-8 lg:py-10 lg:pl-6 lg:pr-32 xl:pr-44"
         >
           {[
             <div key="cat" className="text-[9px] font-mono font-bold uppercase tracking-[0.3em] text-samurai-red">
