@@ -182,6 +182,12 @@ export const initialData = {
         description: "Intégration Shopify sur mesure, catalogue de pigments professionnels et e-commerce.",
         image: "https://i.pinimg.com/736x/05/e1/05/05e1050b0dea37acaeb482f79d713aad.jpg",
         link: "https://pigmentsperformant.ca/"
+    }, {
+        id: 9,
+        title: "InteractTrano",
+        description: "Visite virtuelle 3D interactive d'une maison, jouable au clavier, à la souris, à la manette et sur mobile (tactile & gyroscope).",
+        image: "/interacttrano.jpg",
+        link: "https://interacttrano.web.app/"
     }],
     videoProjects: [{
         id: 1,

@@ -8,7 +8,6 @@ const FEATURED = {
   name: "TANA BUS",
   tagline: "Le simulateur de taxi-be d'Antananarivo",
   desc: "Vraie carte d'Antananarivo issue d'OpenStreetMap, vrais arrêts, passagers qui montent, paient et descendent, circulation vivante, météo et heure en temps réel : jour, nuit, pluie.",
-  features: ["Carte réelle (OSM)", "Passagers & arrêts", "Trafic vivant", "Jour · Nuit · Pluie", "PC & Android", "Version web"],
   download: "https://tanabus-telechargement.web.app/",
   play: "https://tanabus-jeu.web.app",
   // High-res: 1920px hero renders (1000px on small screens) + 1280px screenshots
@@ -180,13 +179,6 @@ export function FeaturedProject() {
             </h4>,
             <p key="tg" className="font-serif text-base italic leading-snug text-white/70 sm:text-lg">{FEATURED.tagline}</p>,
             <p key="d" className="line-clamp-3 text-[13px] font-light leading-relaxed text-white/50 sm:line-clamp-none sm:text-sm">{FEATURED.desc}</p>,
-            <div key="f" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-              {FEATURED.features.map((f) => (
-                <span key={f} className="shrink-0 whitespace-nowrap border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] font-mono uppercase tracking-widest text-white/60 transition-colors hover:border-samurai-red/50 hover:text-white">
-                  {f}
-                </span>
-              ))}
-            </div>,
             <div key="p" className="flex items-center gap-3 whitespace-nowrap text-[9px] font-mono uppercase tracking-wider text-white/40 sm:gap-4 sm:text-[10px] sm:tracking-widest">
               <span className="flex items-center gap-1.5"><Monitor size={12} /> Windows<span className="hidden sm:inline"> 10/11</span></span>
               <span className="flex items-center gap-1.5"><Smartphone size={12} /> Android<span className="hidden sm:inline"> 8+</span></span>
